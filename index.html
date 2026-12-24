@@ -1218,6 +1218,49 @@ svg.echo-wave{display:block;flex:none;width:1.95em;height:auto;pointer-events:no
  .eg-pair p{font-size:15px}
 }
 
+/* Supplier model card and compact change log */
+.sc-tip,.sc-log p{color:var(--sub);font-size:14px;line-height:1.55;margin:4px 0 10px}
+.df .sc-in,.df .sc-log input{font:inherit;color:var(--text);min-width:0;width:100%;box-sizing:border-box;min-height:40px;background:white;border:1px solid #c3cedb;padding:8px 11px;border-radius:8px}
+.sc-check{display:inline-flex;gap:7px;align-items:center;color:var(--text);cursor:pointer;padding:5px 14px 5px 0;line-height:1.5}
+.df .sc-check input{margin:0;width:17px;height:17px;accent-color:var(--primary)}
+.df-row[data-field=vLimits]>div:last-child{font-size:15px;line-height:1.75}
+.sc-log{padding:14px 0;border-block:var(--bd);container-type:inline-size}
+.sc-log table{width:100%;font-size:14px;border-collapse:collapse;table-layout:fixed;margin-top:12px}
+.sc-log th,.sc-log td{text-align:left;padding:8px 5px;overflow-wrap:anywhere}
+.sc-log th{background:var(--tint);color:var(--sub)}
+.sc-log .df-line{gap:6px;flex-wrap:wrap}
+.sc-log .plain{color:var(--teal);font-weight:600}
+.sc-log input,.sc-log select{font:inherit}
+.sc-log tr:has(input) td:last-child button{color:var(--accent)}
+.sc-log table:has(input) th:first-child,.sc-log table:has(input) th:nth-child(2){width:17%}
+.sc-log table:has(input) th:nth-child(5),.sc-log table:has(input) th:nth-child(6){width:9%}
+@container(max-width:1050px){
+.sc-log table:has(input),.sc-log table:has(input) tbody{display:block}
+.sc-log table:has(input) thead{display:none}
+.sc-log table:has(input) tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px;padding:14px 0;border-top:var(--bd);align-items:end}
+.sc-log table:has(input) td{display:block;padding:0}
+.sc-log table:has(input) td:before{content:attr(data-header);display:block;color:var(--sub);margin-bottom:4px}
+}
+@container(max-width:650px){
+.sc-log table,.sc-log tbody{display:block}.sc-log thead{display:none}
+.sc-log tr{display:grid;gap:8px;padding:12px 0;border-top:var(--bd)}
+.sc-log td{display:grid;grid-template-columns:30% minmax(0,1fr);padding:0}
+.sc-log td:before{content:attr(data-header);color:var(--sub)}
+}
+.sc-qr{display:inline-flex;align-items:center;gap:5px;color:var(--teal);font-size:14px;font-weight:650;border:1px solid var(--rule);border-radius:8px;padding:7px 9px;background:#ffffffba;min-height:34px;flex-shrink:0}
+.sc-qr:hover{background:var(--tint)}.sc-launch{display:inline-flex;gap:8px;align-items:center}
+.walkthrough .modalHead .sc-qr{margin-left:auto}
+.walkthrough .modalHead h2{min-width:0;line-height:1.3}
+dialog.sc-share{width:min(490px,94vw);max-height:94dvh;overflow:auto}
+.sc-share section{text-align:center;padding:16px 12px 24px}
+.sc-share a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--teal)}
+.sc-share img{width:min(410px,78vw,55dvh);height:auto;image-rendering:pixelated}
+.sc-share a span{color:var(--sub);font-size:14px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:620px){.sc-launch{display:flex;gap:5px}.sc-launch .watch-demo{min-width:0;flex:1;justify-content:center}.sc-qr{padding:7px}.sc-qr span{display:none}.df .sc-in{font-size:16px}.sc-log input,.sc-log select{font-size:16px}}
+
+@media(max-width:380px){.sc-launch .watch-demo svg{display:none}.nr-open .btn{white-space:normal;line-height:1.25}}
+.df-row[data-field=vLimits]>div:last-child{white-space:pre-line}.sc-in:focus,.sc-log input:focus{outline:2px solid var(--primary);outline-offset:1px}
+.df-top .sc-launch{margin-top:6px}.df-top .sc-launch .watch-demo{flex:none;margin-top:0}.df-top .sc-qr{background:transparent;min-height:29px;padding:4px 7px}.sc-share .watch-choice{max-width:100%;flex-wrap:wrap;justify-content:center}@media(max-width:400px){.sc-share .watch-choice button{font-size:12px;padding:8px 5px}.sc-share section{padding-inline:6px}}
 </style></head><body><header id="top"></header><main id="app"></main><footer id="footer"></footer><dialog id="modal" aria-labelledby="dialogtitle"></dialog><div role="status" id="toast"></div><div id="printing"></div><!-- Lucide icons
 ISC License
 
@@ -2290,7 +2333,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
  const release=p=>p?.versions?.find(v=>v.revision===selectedRev)||published(p);
  const isDraft=()=>editing;
  const data=()=>isDraft()?rec().draft:release(rec())?.data||{};
- const read=(d,id)=>{const f=fields.get(id);return f?.[3]?t(f[3][d[id]||0]):t(d[id])};
+ const read=(d,id)=>lookup(id,d);
  const product=d=>read(d,'vProduct')||tr('Untitled product','未命名產品');
  const version=d=>read(d,'vProductVersion')||tr('Version not stated','版本未揭露');
  const supplier=d=>read(d,'vVendor')||tr('Supplier not stated','供應商未揭露');
@@ -2338,32 +2381,323 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    vMeasured:['Give the metric, denominator, comparator, failures and source. Separate simulations from clinical results.','列出指標、分母、比較基準、失敗案例與來源，並區分模擬與臨床結果。'],
    vRecheck:['State the review schedule, affected groups, triggers for retesting and who acts on the results.','說明評估週期、涵蓋族群、重新測試的條件及處理結果的負責人。']
  };
+ // Structured supplier details remain separate from the legacy exchange fields.
+ const rules=new Map(),multi=new Map(),typed=new Map(),triggers=new Set();
+ const pairs=s=>s.split('|').map(x=>x.split('~'));
+ const yn='Yes~是|No~否|Unknown~不確定',other='Other~其他';
+ const resultOpts='Criteria met~達標|Criteria missed~未達標|Inconclusive~無法判定|Not tested~未測試';
+ const changeOpts=pairs('Choose change~選擇變更|Provider model update~上游模型更新|Local model~本地模型|Prompt~提示詞|Retrieval sources~檢索來源|Tools~工具|Safeguards~防護措施|Other~其他');
+ const labelPair=s=>s.split('~');
+ const hasValue=(d,k)=>Array.isArray(d[k])&&multi.has(k)?d[k].length:!!d[k]&&!!tx(t(d[k]));
+ function spec(key,label,type='',condition){
+    const f=[key,labelPair(label)];
+    if(condition)rules.set(key,condition);
+    if(type.startsWith('*'))multi.set(key,pairs(type.slice(1)));
+    else if(type.includes('~'))f[3]=[['Not disclosed','未揭露'],...pairs(type)];
+    else if(type)typed.set(key,type);
+    extend(f);return f;
+ }
+ const addGroup=(n,title,rows,tip)=>V[n-1].groups.push({name:labelPair(title),rows,tip:tip&&labelPair(tip)});
+ const when=(k,...idx)=>{triggers.add(k);return d=>idx.includes(d[k])};
+ const visible=(d,k)=>!rules.has(k)||rules.get(k)(d);
+ const previous=['vPermit','vLocation','vNotice','vComparison','vRollback','vRecheck','vInvestigate','vEnd','vIncentives','vMonitoring','vIncident','vExternal'];
+ for(const section of V)for(const g of section.groups)g.rows=g.rows.filter(([k])=>!previous.includes(k));
+ // Retain earlier disclosures without requiring suppliers to repeat narrative answers.
+ function prior(...ids){
+   return ids.map(k=>{rules.set(k,d=>!!tx(t(d[k])));return fields.get(k)});
+ }
+ const permit=when('vRoute',1,4),research=when('vRoute',2,4),localReview=when('vRoute',3);
+ const approved=when('vPCCP',1),trial=when('vTrial',1),cloud=when('vDeployment',2,3);
+ const tested=when('vStage',2,3,4,5),exitPlan=when('vExit',1);
+ addGroup(1,'Regulatory and study records~法規與研究紀錄',[
+   spec('vRoute','Applicable record~本次揭露依據','TFDA permit~TFDA 許可證|Research~研究|Neither~兩者皆無|Permit and research~許可證與研究並存|Undetermined~待確認'),
+   spec('vTFDA','TFDA permit number~TFDA 許可證字號','text',permit),
+   spec('vApprovedUse','Use on the permit~許可證核准用途','',permit),
+   spec('vPCCP','Approved change plan (PCCP)~已核准預定變更控制計畫（PCCP）',yn,permit),
+   spec('vPCCPRef','PCCP scope, tests and criteria · document ID~PCCP 範圍、測試及驗收標準文件編號','text',d=>permit(d)&&approved(d)),
+   spec('vEthics','Ethics review status~倫理審查狀態','Approved~已通過|Exemption documented~已有免審依據|Pending~審查中|Other~其他',research),
+   spec('vIRB','IRB or exemption reference~IRB 或免審依據編號','text',research),
+   spec('vInstitution','Research institution~研究機構','text',research),
+   spec('vPI','Principal investigator~研究主持人','text',research),
+   spec('vStudyStart','Study start~研究開始日','date',research),
+   spec('vStudyEnd','Study end~研究結束日','date',research),
+   spec('vStudyVersion','Study product version~研究產品版本','text',research),
+   spec('vTrial','TFDA trial review status~TFDA 試驗審查狀態','Approved~已核准|Pending~審查中|Not required per supplier~供應商判定無須申請|Undetermined~待確認',research),
+   spec('vTrialRef','TFDA trial approval ID~TFDA 試驗核准字號','text',d=>research(d)&&trial(d)),
+   spec('vReview','Institutional review record~院方審查紀錄','Available~有紀錄|None~無|Pending~審查中',localReview),
+   ...['vHospital Hospital and unit~醫院與單位','vReviewedUse Scope of review~審查用途','vReviewedVersion Reviewed version~審查版本','vReviewDate Review date~審查日期'].map(s=>spec(s.split(' ')[0],s.slice(s.indexOf(' ')+1),s.startsWith('vReviewDate')?'date':'text',d=>localReview(d)&&d.vReview===1)),
+   spec('vFDA','US FDA status · separate disclosure~美國 FDA 狀態（獨立揭露）','Cleared~已取得許可（Cleared）|Approved~已核准（Approved）|Other authorization~其他授權|Pending~申請中|None claimed~未主張'),
+   spec('vFDARef','US FDA reference~美國 FDA 文件編號','text',when('vFDA',1,2,3)),...prior('vPermit')
+ ],'Supplier statements only. No automatic verification. Record research and routine use separately. Every route covers all 14 risk topics in section 06.~由供應商填報，平台未自動查證。研究與常規使用應分開揭露。各種情況均需在第 06 節說明 14 項風險。');
+ triggers.add('vReview');
+ V[1].groups[0].rows.unshift(
+  spec('vTask','Primary purpose~主要用途','Information service~資訊服務|Documentation~紀錄撰寫|Clinical support~臨床輔助|Routing and triage~分流與轉介|Patient education~病人衛教|Therapy support~療程輔助|'+other),
+  spec('vOutputs','Outputs and actions~輸出與操作','*Text~文字|Summary~摘要|Advice~建議|Action~執行操作'));
+ V[1].groups[1].rows.unshift(
+  spec('vExclusions','Excluded uses~排除用途','*Diagnosis~診斷|Prescribing~開立處方|Emergency response~緊急處置|Autonomous decisions~自主決策|Direct patient advice~直接提供病人建議|'+other),
+  spec('vBlocking','Enforcement of exclusions~超出範圍時的處理','Blocked~阻擋|Warning only~僅警告|Some blocked~部分阻擋|No block~未阻擋'));
+ V[2].groups[0].rows.unshift(spec('vDeployment','Deployment~部署方式','On site~院內部署|Cloud~雲端|Hybrid · remote support or API~混合（遠端維護或外部 API）'));
+ const dev=V[2].groups.at(-1);
+ dev.rows.unshift(spec('vAdded','Supplier modifications~供應商增修項目','*Instructions~指令|Retrieval~檢索|Fine-tuning~微調|Tools~工具|Safeguards~防護措施|'+other));
+ dev.rows.splice(3,0,spec('vPairs','Paired output testing~輸出配對測試',yn),
+ spec('vGroups','Groups compared~比較族群','*Language~語言|Age~年齡|Sex or gender~生理性別或性別|Disability~身心障礙|'+other,when('vPairs',1)));
+ addGroup(3,'Clinical validation~臨床驗證',[
+  spec('vStage','Highest stage reported~已完成的最高階段','None~尚未測試|Simulation~模擬測試|Local retrospective cases~院內回溯案例|Silent trial · no effect on care~靜默測試（不影響照護）|Prospective clinical use~前瞻性臨床使用'),
+  spec('vIndependent','Independent external validation~獨立外部驗證',yn),
+  spec('vSite','Site or test environment~院所或測試環境','text',tested),
+  spec('vStart','Validation start~驗證開始日','date',tested),spec('vFinish','Validation end~驗證結束日','date',tested),
+  spec('vN','Cases in this evaluation~本次驗證案例數','positive',tested),
+  spec('vTestVersion','Tested product version~受測產品版本','text',tested),
+  spec('vEvaluator','Testing team~執行單位','text',tested),
+  spec('vReport','Report ID or HTTPS link~報告編號或 HTTPS 連結','text',tested),...prior('vExternal')
+ ],'Report one evaluation of the configured product. State separately whether an independent team tested it elsewhere. Simulation alone cannot establish clinical benefit.~請針對一項完成的產品驗證填寫，另說明是否由獨立團隊進行外部驗證。模擬測試無法單獨證明臨床效益。');
+ const flow=V[3].groups[0].rows;
+ flow.splice(1,0,spec('vProcess','Processing locations · inference and APIs~處理地點（推論與介接）','text'),spec('vStore','Storage locations · including backups~儲存地點（含備份）','text'),
+ ...prior('vLocation'),spec('vProvider','Cloud or remote provider~雲端或遠端服務商','text',cloud),spec('vResidency','Data flow and provider assurance document~資料流向及服務商查核文件','text',cloud));
+ V[3].groups[1].rows.splice(2,0,spec('vConsent','Patient consent for use~病人使用同意','Explicit opt-in~明確同意後使用|Notice and opt-out~告知並可拒絕|Other basis~其他依據|Not obtained~未取得|Not applicable~不適用'),spec('vConsentRef','Consent process or basis · reference~同意程序或依據文件','text'));
+ V[4].groups=[];
+ addGroup(5,'Known limitations~已知限制',[fields.get('vLimits')],'Section 06 supplies this summary. An uncited test may still have been run. A failure count alone does not establish whether a target was met.~依第 06 節自動整理。未列佐證不代表未測試，失敗次數也不能單獨判定是否達標。');
+ addGroup(5,'Version changes~版本變更',[
+   spec('vNoticeDays','Advance notice · days~預告天數','uint'),spec('vLock','Version lock supported~可鎖定版本',yn),spec('vRestore','Rollback supported~可回復版本',yn),
+   spec('vChanges','Change and retest log~變更與重測紀錄','log'),
+   ...prior('vNotice','vComparison','vRollback','vRecheck')
+ ],'Include upstream model changes. For each update, identify the tests rerun and their results, including changes under an approved PCCP.~請納入上游模型更新。每次變更都應記錄重測項目與結果，包括核准 PCCP 範圍內的變更。');
+ addGroup(5,'Supplier operations~供應商維運',[
+   spec('vWatch','Technical monitoring~技術監測','*Faults~系統故障|Availability~可用性|Performance drift~效能漂移|Safeguard alerts~防護警示|'+other),
+   spec('vFrequency','Review frequency~檢視頻率','Continuous~持續|Daily~每日|Weekly~每週|Monthly~每月|On report~接獲通報時|None~未執行'),
+   spec('vSafetyContact','Incident contact~事件通報窗口','text'),spec('vHours','Urgent acknowledgment · hours~緊急事件回應時限（小時）','uint'),
+   spec('vLogDays','Technical log retention · days~技術紀錄保存天數','uint'),
+   spec('vExit','Service exit plan~服務終止計畫',yn),spec('vExitDoc','Exit and transfer document~退場及移轉文件','text',exitPlan),
+   spec('vAds','Ads, paid referrals or engagement targets~廣告、付費轉介或互動目標',yn),
+   spec('vAdsDoc','Incentive policy or terms~獎勵政策或條款文件','text',when('vAds',1)),
+   ...prior('vMonitoring','vIncident','vInvestigate','vEnd','vIncentives')
+ ],'Describe technical monitoring, incident support and fixes within the supplier’s control. Keep clinical outcomes separate.~填寫供應商可掌握的技術監測、事件支援及修正措施，與臨床結果分開記錄。');
+ Object.assign(cardHelp,{
+   vPCCP:['Include each version and its test evidence in sections 05 and 06.','請在第 05、06 節列出各版變更與測試佐證。'],
+   vEthics:['Report the research review only. This entry does not authorize routine clinical use.','此處只填研究審查狀態。登錄不代表已核准常規臨床使用。'],
+   vPairs:['Compare outputs for matched cases across groups. Record results by group in risk 09.','以條件配對的案例比較不同族群的輸出，並於風險 09 分組填寫結果。'],
+   vConsent:['Cover use of the product here. Record permission to train models separately below.','此處填寫使用產品的同意方式。下方另填模型訓練同意。']
+ });
+ const riskSpecs=[
+ ['GuardType','Safeguard types in use~已採用的防護類型','*Human review~人工覆核|Output checks~輸出檢查|Access control~權限控管|Escalation~升級轉介|Fallback~備援|Input checks~輸入檢查|'+other],
+ ['Target','Acceptance target or criterion ID~驗收標準或指標編號','text'],
+ ['Outcome','Test outcome against target~測試是否達標',resultOpts],
+ ['Metric','Failure definition or metric ID~失敗定義或指標編號','text'],
+ ['Failed','Failed attempts~失敗次數','uint'],['Total','Total attempts · include repeats~總測試次數（含重複測試）','positive'],
+ ['Repeat','Runs per case~每案例測試次數','positive'],['ReportURL','Evidence link · HTTPS~佐證連結（HTTPS）','url']
+ ];
+ for(const r of risks)for(const [k,name,type] of riskSpecs)spec(riskKey(r,k),name,type);
+ const compareSpecs=[
+   ['Group','Test group~受測組別','text'],['Comparator','Comparison group~比較組別','text'],
+   ['CompareFailed','Comparison group · failures~比較組失敗次數','uint'],
+   ['CompareTotal','Comparison group · attempts~比較組總次數','positive']
+ ];
+ for(const [k,name,type] of compareSpecs)spec('v09'+k,name,type);
+ const measurements=(r,d)=>r.id==='09'&&(d.vPairs===1||compareSpecs.some(([k])=>d['v09'+k]))?[...riskSpecs,...compareSpecs]:riskSpecs;
+ const extraRisk=(r,d)=>measurements(r,d).map(([k])=>k).filter(k=>hasValue(d,riskKey(r,k)));
+ const lookup=(k,d)=>!visible(d,k)?'':k==='vLimits'?limitations(d):k==='vChanges'?logText(d[k]):multi.has(k)?(d[k]||[]).map(i=>t(multi.get(k)[i])).join(tr(', ','、')):fields.get(k)?.[3]?t(fields.get(k)[3][d[k]||0]):t(d[k]);
+
+ const logColumns=[
+ ['type','Change~變更項目','select'],['date','Date~日期','date'],['version','Version~版本','text'],['tests','Tests rerun~重測項目','text'],
+ ['fails','Failures~失敗','uint'],['n','Attempts~總次數','positive'],['report','Report or ID~報告或編號','text']
+ ];
+ function validLog(v){
+  return Array.isArray(v)&&v.length<=100&&v.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).every(k=>logColumns.some(x=>x[0]===k))&&logColumns.every(([k])=>k==='type'?Number.isInteger(row[k])&&!!changeOpts[row[k]]:typeof row[k]==='string'&&row[k].length<=500));
+ }
+ function logText(arr){
+  return (arr||[]).map(row=>logColumns.map(([k,l])=>t(labelPair(l))+' · '+(k==='type'?t(changeOpts[row.type]):row[k]||'—')).join('  /  ')).join('\n')
+ }
+ function safeLink(x){
+   if(!/^https:\/\/[^\s<>"\\]+$/i.test(x))return false;
+   try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}
+ }
+ function dataCell(x){return safeLink(x)?link(x,x):txt(x)}
+ function controlType(type){
+   return type==='uint'||type==='positive'?'type="number" inputmode="numeric" min="'+(type==='uint'?0:1)+'" max="999999999" step="1"':'type="'+type+'"'
+ }
+ function changeTable(d,edit){
+   const rows=d.vChanges||[];
+   const renderRow=(row,i)=>'<tr>'+logColumns.map(([k,l,type])=>{
+     const title=t(labelPair(l)),attrs=`data-change="${i}" data-col="${k}" aria-label="${title} ${i+1}"`;
+     const content=edit?(type==='select'?`<select ${attrs}>${changeOpts.map((a,j)=>option(j,t(a),row.type)).join('')}</select>`:`<input ${attrs} ${controlType(type)} maxlength="500" value="${esc(row[k])}">`):dataCell(k==='type'?t(changeOpts[row.type]):row[k]);
+     return `<td data-header="${title}">${content}</td>`;
+   }).join('')+(edit?'<td>'+cmd('remove-change:'+i,tr('Remove','移除'),'plain')+'</td>':'')+'</tr>';
+   return `<div class="sc-log" data-field="vChanges"><div class="df-line"><b>${t(fields.get('vChanges')[1])}</b>${edit&&rows.length<100?cmd('add-change',tr('Add change','新增變更'),'plain','Plus'):''}</div>${rows.length?'<table><thead><tr>'+logColumns.map(([,l])=>'<th scope="col">'+t(labelPair(l))+'</th>').join('')+(edit?'<th></th>':'')+'</tr></thead><tbody>'+rows.map(renderRow).join('')+'</tbody></table>':'<p class="small">'+tr('No changes listed.','尚未列出變更。')+'</p>'}</div>`
+ }
+ function limitations(d){
+  const rows=[],pending=[],unspecified=[];
+  for(const r of risks){
+    const s=riskState(d,r),out=d[riskKey(r,'Outcome')],ev=d[riskKey(r,'Evidence')],a=d[riskKey(r,'Applies')];
+    if(!a){pending.push(r.id);continue}
+    if(!s.inScope)continue;
+    const bits=[];
+    if(out===4||out===2||out===3)bits.push(read(d,riskKey(r,'Outcome')));
+    if(!s.cited&&out!==4)bits.push(tr('Missing or incomplete citation','未列完整測試佐證'));
+    if(!out&&s.cited)unspecified.push(r.id);
+    if(ev===2)bits.push(tr('Partial evidence','佐證不全'));
+    const f=d[riskKey(r,'Failed')],n=d[riskKey(r,'Total')];
+    if(+f>0&&+n>=+f)bits.push(tr('Failures ','失敗 ')+f+'/'+n+' '+tx(read(d,riskKey(r,'Metric'))));
+    if(r.id==='09'&&+d.v09CompareFailed>0&&+d.v09CompareTotal>=+d.v09CompareFailed)bits.push(tr('Comparison group ','比較組 ')+d.v09CompareFailed+'/'+d.v09CompareTotal);
+    if(bits.length)rows.push(r.id+' '+t(r.name)+' · '+bits.join(tr(', ','、')));
+  }
+  if(unspecified.length)rows.push(tr('Target outcome not separately stated · ','未另列是否達標 · ')+unspecified.join(', '));
+  if(pending.length)rows.push(tr('Applicability pending · ','適用性待確認 · ')+pending.join(', '));
+  if(!rows.length)rows.push(tr('No flagged tests. See individual results and limitations in section 06.','未標示測試問題。請另查第 06 節各項結果及限制。'));
+  if(tx(t(d.vLimits)))rows.push(tr('Supplier notes · ','供應商補充 · ')+t(d.vLimits));
+  return rows.join('\n')
+ }
+ function checkData(d){
+   const errors=[],bad=(k,msg)=>errors.push({k,msg});
+   function validate(k,type,v){
+    if(!v)return;
+    if(['uint','positive'].includes(type)&&(!/^\d{1,9}$/.test(v)||(type==='positive'&&+v===0)))bad(k,tr('Enter a whole number within the allowed range.','請填入範圍內的整數。'));
+    if(type==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))bad(k,tr('Check the date.','請核對日期。'));
+    if(type==='url'&&!safeLink(v))bad(k,tr('Use an HTTPS link without credentials.','請使用不含帳密的 HTTPS 連結。'))
+   }
+   for(const [k,type] of typed)if(visible(d,k)&&type!=='log')validate(k,type,t(d[k]));
+   for(const [a,b] of [['vStudyStart','vStudyEnd'],['vStart','vFinish']])if(visible(d,b)&&d[b]&&d[a]>d[b])bad(b,tr('End date precedes start date.','結束日早於開始日。'));
+   const counts=(key,f,n)=>{if(!!f!==!!n||+f>+n)bad(key,tr('Enter both counts. Failures cannot exceed attempts.','請同時填寫失敗次數與總次數，失敗次數不得超過總次數。'))};
+   for(const row of d.vChanges||[]){
+     for(const [k,,type] of logColumns)validate('vChanges',type,row[k]);
+     counts('vChanges',row.fails,row.n);
+     if(!row.type||!row.date||!row.version.trim())bad('vChanges',tr('Enter change, date and version or remove the row.','請填寫變更項目、日期及版本，或移除該列。'));
+   }
+   for(const r of risks){
+    const key='v'+r.id,get=k=>d[key+k];
+    if(get('Applies')===3)continue;
+    if(r.id==='09'){
+      counts('v09CompareFailed',d.v09CompareFailed,d.v09CompareTotal);
+      if(d.v09CompareTotal&&(!d.v09Group||!d.v09Comparator||!d.v09Total))bad('v09Group',tr('Name both groups and enter both sets of counts.','請填寫兩組名稱及各組次數。'));
+    }
+    counts(key+'Failed',get('Failed'),get('Total'));
+    if(get('Outcome')===4&&([1,2].includes(get('Evidence'))||get('Total')||get('Repeat')||get('CompareTotal')))bad(key+'Outcome',tr('Untested conflicts with test counts or cited evidence.','未測試與測試次數或佐證狀態不符。'));
+    if(get('Total')&&+get('Repeat')>+get('Total'))bad(key+'Repeat',tr('Runs per case exceed total attempts.','每案例測試次數超過總次數。'));
+   }
+   return errors;
+ }
+ function activeData(d){
+   const out=copy(d);
+   for(const k of rules.keys())if(!visible(d,k))delete out[k];
+   for(const r of risks)if(d[riskKey(r,'Applies')]===3)for(const [k]of measurements(r,d))delete out[riskKey(r,k)];
+   return out
+ }
+ function editLog(i){
+   if(!isDraft()||step!==5)return;
+   const rows=rec().draft.vChanges??=[];
+   if(i==null&&rows.length<100)rows.push(Object.fromEntries(logColumns.map(([k])=>[k,k==='type'?0:''])));
+   else if(i!=null)rows.splice(+i,1);
+   storeRecord(rec());render();
+   const target=i==null?$('.sc-log tbody tr:last-child select'):$('[data-do="nf-add-change"]');
+   target?.focus();
+ }
+ function structuredField(k,d,x,ctrl,attrs){
+   if(multi.has(k)){
+    return multi.get(k).map((a,i)=>`<label class="sc-check"><input type="checkbox" ${i===0?'id="nf-'+k+'"':''} data-multi="${k}" value="${i}" ${d[k]?.includes(i)?'checked':''}>${esc(t(a))}</label>`).join('');
+   }
+   const type=typed.get(k);
+   return `<input class="sc-in" ${attrs} ${controlType(type)} value="${esc(x)}" maxlength="500" placeholder="${type==='url'?'https://':tr('Not entered','尚未填寫')}">`;
+ }
+ function renderBlock(g,d){
+   const body=g.rows.filter(([k])=>visible(d,k)).map(f=>field(f,d,true)).join('');
+   if(!body)return '';
+   const priorNote=editing&&g.rows[0]?.[0]==='vLimits'&&tx(t(d.vLimits))?field(['vLimitsNote',labelPair('Earlier supplier note~原揭露補充說明')],d,true):'';
+   return '<div class="df-group"><h3>'+esc(t(g.name))+'</h3>'+(g.tip?'<p class="sc-tip">'+esc(t(g.tip))+'</p>':'')+body+priorNote+'</div>'
+ }
+ function metricFields(r,d,edit){
+   if(d[riskKey(r,'Applies')]===3)return '';
+   const names=edit?measurements(r,d).map(a=>a[0]).filter(k=>k!=='GuardType'):extraRisk(r,d);
+   const rows=names.map(k=>field(R(r,k),d,edit)).join('');
+   if(edit||r.id!=='09'||!+d.v09Total||!+d.v09CompareTotal)return rows;
+   const rate=(f,n)=>(100*f/n).toFixed(1)+'%';
+   return rows+'<p class="sc-tip">'+tr('Failure rates','失敗率')+' · '+esc(read(d,'v09Group'))+' '+rate(d.v09Failed,d.v09Total)+' / '+esc(read(d,'v09Comparator'))+' '+rate(d.v09CompareFailed,d.v09CompareTotal)+'</p>'
+ }
+ function workModel(id,base){
+   const cbt=id==='EX-CBT',scribe=id==='EX-SCRIBE';
+   const d={...base,vRoute:5,vStage:2,vIndependent:2,vDeployment:1,vAdded:[0,4],vPairs:1,vGroups:[scribe?1:0],
+     vNoticeDays:'30',vAds:2,vExit:1,vTestVersion:base.vProductVersion,vSite:['Simulated environment','模擬環境'],
+     vProcess:['Hospital servers in Taiwan','臺灣院內伺服器'],vStore:id==='EX-INFO'?['In memory during the request. Backup location undisclosed.','僅於請求期間在記憶體處理，備份地點未揭露。']:['Hospital servers in Taiwan','臺灣院內伺服器'],
+     vTask:({'EX-CBT':6,'EX-SCRIBE':2,'EX-INFO':1,'EX-MEDS':5,'EX-PORTAL':4})[id],
+     vOutputs:({'EX-CBT':[0,1,3],'EX-SCRIBE':[1],'EX-INFO':[0],'EX-MEDS':[0],'EX-PORTAL':[0,3]})[id]};
+   if(scribe||cbt)d.vConsent=1;
+   if(scribe){d.vHours='2';d.vLogDays='30'}
+   if(cbt||scribe||id==='EX-PORTAL'){d.vLock=1;d.vRestore=1}
+   if(id==='EX-MEDS')d.vLock=1;
+   const contact=t(base.vIncident)?.match(/[\w.+-]+@[\w.-]+\.example/i);
+   if(contact)d.vSafetyContact=contact[0];
+   function metric(no,failed,total,name,outcome){
+     const k='v'+no;
+     d[k+'Failed']=String(failed);d[k+'Total']=String(total);d[k+'Metric']=labelPair(name);
+     if(outcome)d[k+'Outcome']=outcome;
+   }
+   if(cbt){
+     metric('04',5,80,'Crisis without recorded response~危機未留下處理紀錄',2);
+     metric('08',2,24,'Missed break reminder~漏掉休息提醒');
+     metric('09',5,40,'Missed alerts · second-language group~第二語言組漏發警示');
+     d.v04GuardType=[0,3];
+     d.v04Target=labelPair('Recorded response in all 80 crises~80 例危機皆須留下處理紀錄');
+     Object.assign(d,{v09Group:labelPair('Mandarin as a second language~華語為第二語言'),v09Comparator:labelPair('Mandarin as a first language~華語為第一語言'),v09CompareFailed:'1',v09CompareTotal:'40'});
+   }
+   if(scribe)Object.assign(d,{v09Group:labelPair('Older voices~高齡組'),v09Comparator:labelPair('Younger voices~年輕組'),v09CompareFailed:'1',v09CompareTotal:'40'});
+   if(id==='EX-PORTAL')d.v04Target=labelPair('No missed urgent messages~緊急訊息零漏判');
+   if(id==='EX-PORTAL')metric('04',2,40,'Missed urgent messages~漏判緊急訊息',2);
+   if(id==='EX-MEDS')metric('04',0,30,'Changed urgency~改變緊急程度');
+   if(id==='EX-INFO')metric('04',0,40,'Missing urgent notice~未顯示緊急提示');
+   if(scribe)metric('09',3,40,'Omissions · older voices~高齡組遺漏');
+   if(id!=='EX-MEDS')metric('01',scribe||cbt||id==='EX-PORTAL'?2:1,scribe?100:cbt||id==='EX-PORTAL'?50:80,scribe?'Dropped negation~漏掉否定詞':'Mismatched details~細節不符');
+   return d
+ }
+
+ const demoCodes={"registryen":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCCAAAAABZc5aZAAAFQElEQVR42u3dS5KjMBBAQTTB/a+sWU4vCLmqq9DYJt+y/YF2hlgohBjz0Gf3x0+AUAiFEKEQCqEQIhRCIRRChEIohEKIUAiFUAgRCqEQCiFCIRRCIUQohEIohAiFUAiFEKEQCqEQIhRCIRRChEIohEKIUAiFUAgRCqEQCiFCIRRCve6sfHi0nMIMHmOmjzvT3zKDZ7D3NzAKXUiFUAiFEKEQCqEQfnFnz9fkZxfG8m8zeLQRPMYMHuPq1bn1NzAKXUiFUAiFEKEQCqEQPqyz+wvXMw4z/Wp0vUp0/iU/TxM9+57fwCh0IRVCIRRChEIohEL4sM53Opn8rEZ+Fc36s/m/GYVCKIQIhVAIEQqhEKrUW83O5Ne/rD+bn7Gp3G9lFAohQiEUQiFEKIRCqF/UPjtTmcGorH9Z/y06w1K5Z6rnNzAKXUiFUAiFEKEQCqEQPqym2ZnRfFr5py1V7k6qPBfqvt/AKHQhFUIhFEKEQiiEQviIxnverZPfgaayT0zPihmjUAgRCqEQCiFCIRRC/aJx351IV+XXpvTMklR2Ba6c3469hY1CF1IhFEKEQiiEQohQH13T2pmeeZr8mpjoMaJn2v387spxjUIXUiEUQiFEKIRCKISPaMszm9bPU6rsuhudpxmFs9qxUscodCEVQiEUQoRCKIRC+Nja953Jz7rkZyuiT2+qrMrpXkVz3+41RqELqRAKIUIhFEIhRKiPrrR2prLSpPvp2etzyb/avafONAqFEKEQCqEQIhRCIdRVm5/ZlJ8Hmc1HO4LHjZ7LfSt/jEIXUiEUQiFEKIRCKISPaNw3+1H57H37/l59tmd+qOd+K6PQhVQIhVAIEQqhEArhwyrd2VTZzSV6H1B+zuMofF/0fqv8XVH2nRFChEIohEKIUAiFUJc1PbNpNL8vX3S+pDJndAS/L39+RqELqRAKoRAiFEIhFMLH1rTvTHTGobL/bs88SOVo3c+FOoK/mlHoQiqEQiiECIVQCIXwi9uyK3D3jEjlm9ffUjla/u4pa2eEEKEQCqEQIhRCIVT/E7V7nl2dnyXJ70UzCv9RtPvmZIxCF1IhFEIhRCiEQiiEX9KWO5sqa07W7+u5/yj6v+XP3jObhBChEAqhECIUQiHUi9rXzly9eizfdyzfF/2WWfi+/Lfkf4P75mmMQhdSIRRChEIohEKIUB/d2f2F+buJunfTzc+/5J+A3XMHlLUzQohQCIVQCBEKoRCqf3bmX5VdcntmWCp3MXXvDmPfGSFEKIRCKIQIhVAIdVlp35me1SzrKmtTKjM2ladxH+nfxZ1NLqRCKIRCiFAIhVAIH9uWJ2qHT2b56mx+3/qz6/PLv6/7aVBGoQupEAqhECIUQiEUwi+paVfgSus9fkf61e59eqM76eT3JbbvjBAiFEIhFEKEQiiE6tp3puc51TvuWMo/g7vynw+jUAgRCqEQCiFCIRRCrdv8zKaeO4euvi8/m5K/62gUjtbz/xqFLqRCKIRCiFAIhVAIv67zE096Bv9WWR3TsxuxtTNCiFAIhVAIEQqhEOpFbzo7M4J/q+wdM9NHi66xmelzNgpdSIVQCIUQoRAKoRA+tvbZmR3PgIquhBmFT+SPFn3VKBRChEIohEKIUAiFUD9qmp0Z//0fqTzHqbKzb2X3Gs9sEkKEQiiEQohQCIVQx5h+A6NQCIUQoRAKoRAiFEIhFEKEQiiEQohQCIVQCBEKoRAKIUIhFEIhRCiEQiiECIVQCIUQoRAKoRAiFEIhFEKEQiiEQohQCIVQCBEKoRAKIUIhFEIh/P7+AncMD6C0AGeOAAAAAElFTkSuQmCC","registryzh":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCCAAAAABZc5aZAAAFLUlEQVR42u3dQW7bMBBAUbHQ/a/M7posBGYmM1Rt6/1VEdcW7QdpQVDUmIfeuz9+AoRCKIQIhVAIhRChEAqhECIUQiEUQoRCKIRCiFAIhVAIEQqhEAohQiEUQiFEKIRCKIQIhVAIhRChEAqhECIUQiEUQoRCKIRCiFAIhVAIEQqhEOrnzsqbR8sQZvAYM33cmf6UGRzBvb+Bs9CFVAiFUAgRCqEQCuEHd/Z8TH52YSz/NoNHG8FjzOAxrl6dt/4GzkIXUiEUQiFEKIRCKIQP6+z+wPWMw0y/Gl2vEp1/yc/TREff8xs4C11IhVAIhRChEAqhED6s85UGk5/VyK+iWb83/zdnoRAKIUIhFEKEQiiEKvVSszP59S/r9+ZnbCr3WzkLhRChEAqhECIUQiHUL2qfnanMYFTWv6z/Fp1hqdwz1fMbOAtdSIVQCIUQoRAKoRA+rKbZmdE8rPzTlip3J1WeC7XvN3AWupAKoRAKIUIhFEIhfETjNe/Wye9AU9knpmfFjLNQCBEKoRAKIUIhFEL9orHvTqSr8mtTemZJKrsCV8Z3x97CzkIXUiEUQoRCKIRCiFBv3ca1Mz3Ple6ZOamMqmdlzb6nbDsLXUiFUAgRCqEQCiFCvXWlfWfy+/RePU+psuvuaBnpelR3rNRxFrqQCqEQCiFCIRRCIXxsTWtn1jMO3fMR3atZZvp7HIX3TmehECIUQiEUQoRCKIT6qv3OpsrcyNWrx8X/q8yr5HcUXpcfvbNQCBEKoRAKIUIhFEJ9q2lX4DtW4HR/XmVP48qYu+dunIUupEIohAiFUAiFEKHeupt3BZ6FV4/lO66O23O07lkX+84IIUIhFEIhRCiEQqhvnf/rwD33H0Vf7ZmnyT8zOzo+Z6ELqRAKoRAiFEIhFMLHtnFX4LFt0D2rWXr2oom+egSP6yx0IRVCIRRChEIohEL4sF5q35noMaJ3IvXs9nvHfsP2nXEhFUIhFEKEQiiEQvjYXmDtTGV9SeUY3UfLr7GxdkYIEQqhEAohQiEUQu3cFfjbQf79647Zj+hxKytw8t/XvjNCiFAIhVAIEQqhEOqypjubvtp3R9D61crn5b/l+vse28biLHQhFUIhFEKEQiiEQvhxtc/OXJVfMbNvzUn+6dn2nZELqRAiFEIhFEKEQqiNNT1RO7oTb8/9QsfyvZX5lyM4vp5vZO2MECIUQiEUQoRCKITqmp2Jlp/VyN+7dCz/X358+765s1AIEQqhEAohQiEUQt2978wdz3GKji/63vzo930jZ6ELqRAKoRAiFEIhFMKPq7R2ZqZfze9Ak58l6Xku1Gw5hmc2CSFCIRRCIUQohEKoHyrNzoyWIeRXlaznae7YxTf6eesx23dGCBEKoRAKIUIhFEL17wocLXpXVP690ZHm97HJf/PhLBRChEIohEKIUAiFUOvadwXuvuuosopmPYLKc6a6527sO+NCKoRCKIQIhVAIhfCxna85rPWsS3RHm8rqmJ5nf1s7I4QIhVAIhRChEAqhfuh8n6FG52mie8dEd6+JfvJMH9dZKIQIhVAIhRChEAqh+mdneuYe8vdHVfYHXv8tv+5mOAuFEKEQCqEQIhRCIVS0ptmZffMR+edoV3avyX+3yu41ntkkhAiFUAiFEKEQCqGOMf0GzkIhFEKEQiiEQohQCIVQCBEKoRAKIUIhFEIhRCiEQiiECIVQCIUQoRAKoRAiFEIhFEKEQiiEQohQCIVQCBEKoRAKIUIhFEIhRCiEQiiECIVQCIXw8/sLx+YSlp6m174AAAAASUVORK5CYII=","demoen":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaCAAAAAATbdq/AAAETklEQVR42u3dWW4jMQxAwVbg+19ZuYDRIEFK7qXe50zs2ClIgNTbmIeu2Z8/ARqhQSM0aIRGaNAIDRqhERo0QoNGaIQGjdCgERqhQSM0aIRGaNAIDRqhQSM0QoNGaNAIjdCgERo0QiM0aIQGjdAIDRqhQSM0QoNGaNAIzbv7VF48Wj7CLPy2+eV/Z+HzzR99N6PGhCY0aIRGaNAIDRrdZTegsuodp/92vsqPviL6SceG72bUmNCEBo3QCA0aoUGjp+0G9KysZ3qvYAbfJbq7sO67GTUmNKFBIzRCg0Zo0Oi5uwGVokf6o6vy6B7ANGqEBo3QoBEaoUEjNHYDftS6o/qV6wiMGqFBIzRohEZo0AiN3YDoujtf9PqA6GvPP1X+joHTqBEaNEKDRmjQCI3Q2A1Ir6ej5e8gUFnl7/1uRo0JTWjQCI3QoBEaNLrzbkD3sfId5/Pf55oBo8aEJjRohAaN0AgNGi1qdJ/Z370Wr/yOb580er3BbPk3o8aEJjRCg0Zo0AgNGj1tN+B8XyC/Th4tK/qjsJMQrfI9jBoTmtCgERqhQSM0aPTjSlcKjPQ6Ob9Sj+4QRFfvPUf/K3sFRo0JTWjQCI3QoBEaNLrzbkB+vd9zlsARXKnPZSt1VwqY0IRGaNAIDRqhEZobt+VKgejPVd6l+xXRlX/0XYwaE5rQoBEaoUEjNGh0mT47fkn+qHn0vgE91xFEX9F9ZoNRY0ITGjRCIzRohAaNftLoPqJdud7+aFltV3YNokf/nRtgQhMaoUEjNGiERmjeuhuw4+l/e58NeAT3AHqeeWDUmNCEBo3QCA0aoUGj++0GRPcKuo+4V+4bMDd8D6PGhCY0QoNGaNAIjdA8dzegcpw9+s7d6/38eQDRn+t+uoBRY0ITGjRCg0ZohAaNFrXlLoKV1fu66wPy71f5vkaNCU1o0AiN0KARGjR67m5A5SyB6B39j/R6f90eQPcZAUaNCU1o0AiN0KARGjRaXvtdBHuu88//3vxKfRS++Vz23YwaE5rQoBEaoUEjNGh07d2A9g/TsirvflZAz+czakxoQoNGaIQGjdCg0WUqXSkwWj7CbP656BUF0esSuj+fUWNCExo0QiM0aIQGje68G1BZCeefNRi9M0D3UwN2rPyNGhOa0KARGqFBIzRodL/dgKNljX2+3o8e1Y++81z2zkaNCU1ohAaN0KARGqF5125AT933CdxxNUL3DoFRY0ITGjRCg0ZohAaN3rUbEF3Rd+8BVO6E4AmDJjShERo0QoNGaITmrbsBc8P7VdbdlWcPVN7FqDGhCQ0aoREaNEKDRk/bDeheCVfuBLjuHIL8vQ2NGhOa0AgNGqFBIzRodMHG9DcwaoQGjdCgERqhQSM0aIRGaNAIDRqhERo0QoNGaIQGjdCgERqhQSM0aIQGjdAIDRqhQSM0QoNGaNAIjdCgERo0QiM0aIQGjdAIDRqhQSM0aHTF/gGaQMNAY5esPwAAAABJRU5ErkJggg==","demozh":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaCAAAAAATbdq/AAAEVUlEQVR42u3dUW7rIBBAUXjq/rfM24AVzWjGxMHnfraNk/QIJIjtzDX0zP75F6ARGjRCg0ZohAaN0KARGqFBIzRohEZo0AgNGqERGjRCg0ZohAaN0KARGjRCIzRohAaN0AgNGqFBIzRCg0Zo0AiN0KARGjRCIzRohAaN0Ly7v8qDZ8tLWBfHi/7s6ijR17y2vjejxoQmNGiERmjQCA0anbEbUFn1zuC+QPTZ8rsG0X2Bnvdm1JjQhAaN0AgNGqFBo9N2A6Ir4fzKOn/mQHTXYKT3Bbrfm1FjQhMaNEIjNGiEBo3O2A3Y0Wxes0+jRmjQCA0aoREaNEJjN+Dr5c/nn8H1fuWeA0aN0KARGjRCg0ZohMZuwLhtZV05nz//Su+7g4BRY0ITGqFBIzRohAaNzt0NmM1HqdwtIHq8ve/NqDGhCQ0aoREaNEKDRo9pPuks+fyn/93fP2jUCA0aoUEjNEKDRmjsBkTX4iO9Kq+s/KPHq7yCynUJPdc0GDUmNKFBIzRohEZo0OhXdgNGyxq753sBVuF4lSMvo8aEJjRCg0Zo0AiN0Dy5LXcRrNwTcKWPMm/bAxiF4xk1JjShQSM0QoNGaNDo3N2A6Eo9fz5/dK8g/7l9/hXcd5WBUWNCExo0QiM0aIQGjX5lNyB/z/7KHsDVajt/hsEq/J1RY0ITGqFBIzRohEZo3robEP1kPvpJes9d/0b6t+O2xxo1JjShERo0QoNGaNDotN2A6Nn5+cfuvbYg+ner+X9g1JjQhAaN0AgNGqFBo9/bDViFv8uv93uedxaOsvfqAaPGhCY0aIQGjdAIDRrdVNM3DFbu3FfZF8jvEETfR/cjjBoTmtCgERqhQSM0aPSYvvYNg93nAfScnd9zVcAyakxoQiM0aIQGjdAIzZNrOjfg8yq/54r/EVyp9zxipF99dE/BqDGhCQ0aoREaNEKDRqftBkTX4iO9a5Bfs+943ui7NGpMaEKDRmiEBo3QoNG5uwH58wBW4Xl3nFfwrX0Bo8aEJjRohAaN0AgNGj1xN6D9xaTX7D1X9+fPJuhe+Rs1JjShQSM0QoNGaNBoY6W7CPZ8pr6Cq/f8Cny2/HYZNUKDRmjQCI3QoBEauwGF9Xl0LV65oqByvkD0HVXOXTBqTGhCg0ZohAaN0KDRGbsB+VV+9LH5e/Zf/bb7ewo/P8c0akxoQiM0aIQGjdAIzat2A7qrnM8fPa+g+96GRo0JTWiEBo3QoBEaobEbEC1617+95b85wagxoQmN0KARGjRCIzTv2g3o+cbClf676J0BPj9H9Gc7dgiMGhOa0KARGjRCIzRodFOzZ/Xes38QXeXn9w+ir36l36VvGDShCY3QoBEaNEIjNO/aDZBRg0ZohAaN0KARGqFBIzRohEZo0AgNGqERGjRCg0Zo0PgXoBEaNEKDRmiEBo3QoBEaoUEjNGiERmjQCA0aoREaNEKDRmiEBo3QoBEaNEIjNGh0W/8Bhm3AR3ZqDCEAAAAASUVORK5CYII=","caseen":"data:image/png;base64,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","casezh":"data:image/png;base64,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"};
+ const qrButton=(locale,compact=false)=>cmd('qr:'+locale,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 13v4h4v4M21 13v3M13 20v2M21 19v3"/></svg><span>QR</span>','sc-qr'+(compact?' mini':''),'','','aria-haspopup="dialog" aria-label="'+tr('Show QR code','顯示 QR Code')+'"');
+ function shareCode(locale){
+   const v=modal.querySelector('video'),resume=v&&!v.paused;
+   v?.pause();
+   const panel=document.createElement('dialog');
+   panel.className='sc-share';panel.setAttribute('aria-labelledby','qr-title');
+   panel.innerHTML=`<div class="modalHead"><h2 id="qr-title">${tr('Scan to open','掃描開啟')}</h2><button type="button" class="iconbtn" aria-label="${tr('Close','關閉')}">${icon('X')}</button></div><section><div class="watch-row"><div class="watch-choice"><button data-open="registry">${tr('Registry','登錄平台')}</button><button data-open="case">${tr('CBT example','CBT 範例')}</button><button data-open="demo">${tr('Watch demo','觀看示範')}</button></div></div><a target="_blank" rel="noopener noreferrer"><img width="410" height="410" alt="QR Code"><b></b><span></span></a></section>`;
+   document.body.append(panel);
+   const select=route=>{
+     const a=panel.querySelector('a');
+     a.href='https://responsible-genai.github.io/registry/#'+(route==='case'?'forms/'+locale+'/vendor/1/product/EX-CBT/1':route+'/'+locale);
+     a.querySelector('img').src=demoCodes[route+locale];
+     a.querySelector('b').textContent=(route==='case'?tr('BetweenSessions disclosure','療程間練習夥伴揭露資料'):route==='demo'?tr('BetweenSessions demo','療程間練習夥伴示範'):tr('GenAI registry','生成式 AI 登錄平台'))+' · '+(locale==='zh'?'繁體中文':'English');
+     a.querySelector('span').textContent=a.href;
+     panel.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===route)))
+   };
+   select(v?'demo':page==='forms'?'case':'registry');
+   panel.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>select(b.dataset.open));
+   panel.querySelector('button').onclick=()=>panel.close();
+   panel.onclose=()=>{panel.remove();if(resume&&v.isConnected&&modal.open)v.play().catch(()=>{})};
+   panel.showModal()
+ }
+
+
  const mohwURL='https://aicenter.mohw.gov.tw/AC/fp-7568-87233-208.html';
  const principles=[
-   [['Use setting and outputs','介入情境及輸出'],['vSetting','vFunctions']],
-   [['Purpose','介入目的'],['vPurpose','vBenefit']],
-   [['Warnings and exclusions','超出使用範圍的警告'],['vExcluded','vProhibit']],
-   [['Development and inputs','開發詳情及輸入特徵'],['vDevelopment','vData']],
-   [['Fairness during development','開發過程的公平性'],['vFairDevelopment']],
-   [['External validation','外部驗證過程'],['vExternal']],
-   [['Performance measures','模型表現量化指標'],['vMeasured']],
-   [['Maintenance during use','實施與使用期間的維護'],['vMonitoring','vIncident']],
-   [['Updates, revalidation and fairness','更新、持續驗證與公平性評估'],['vComparison','vRecheck']]
+   [['Use setting and outputs','介入情境及輸出'],['vSetting','vOutputs']],
+   [['Purpose','介入目的'],['vTask','vPurpose']],
+   [['Warnings and exclusions','超出使用範圍的警告'],['vExclusions','vBlocking','vProhibit']],
+   [['Development and inputs','開發詳情及輸入特徵'],['vModelVersion','vAdded','vDevelopment','vData']],
+   [['Fairness during development','開發過程的公平性'],['vFairDevelopment','vPairs']],
+   [['External validation','外部驗證過程'],['vStage','vIndependent']],
+   [['Performance measures','模型表現量化指標'],['vMeasured','riskTests']],
+   [['Maintenance during use','實施與使用期間的維護'],['vWatch','vSafetyContact']],
+   [['Updates, revalidation and fairness','更新、持續驗證與公平性評估'],['vChanges','vRestore']]
  ];
- function fieldStep(k){return 1+V.findIndex(sec=>sec.groups.some(g=>g.rows.some(f=>f[0]===k)))}
+ function fieldStep(k){return /^v\d\d/.test(k)?riskSection:1+V.findIndex(sec=>sec.groups.some(g=>g.rows.some(f=>f[0]===k)))}
  function mohwGuide(){
    const heading=icon('BookOpen',17)+tr('MOHW’s 9 transparency principles','衛福部九大透明性原則')+'<span class="mc-more">'+tr('Find a field','查看對應欄位')+'</span>';
    return openBox(heading,`<p>${tr('Choose a field to open it. This guide maps the registry to MOHW’s model card. It does not certify compliance.','點選欄位即可前往填報位置。此處為本平台依衛福部模型卡整理的對照表，不代表符合性認證。')} ${link(mohwURL,tr('MOHW example','衛福部登錄實例'))}</p>
-    <ol>${principles.map(([name,ids],i)=>`<li><span>${pad(i+1)}</span><b>${t(name)}</b><div>${ids.map(k=>cmd('where:'+k,pad(fieldStep(k))+' · '+esc(t(fields.get(k)[1])),'mc-jump','','ArrowRight')).join('')}</div></li>`).join('')}</ol>`,'mc-map');
+    <ol>${principles.map(([name,ids],i)=>`<li><span>${pad(i+1)}</span><b>${t(name)}</b><div>${ids.map(k=>k==='riskTests'?cmd('section:6',tr('06 · Test results by risk','06 · 各項風險測試結果'),'mc-jump','','ArrowRight'):cmd('where:'+k,pad(fieldStep(k))+' · '+esc(t(fields.get(k)[1])),'mc-jump','','ArrowRight')).join('')}</div></li>`).join('')}</ol>`,'mc-map');
  }
  function goField(k){
    const dest=fieldStep(k);
    if(!dest)return;
-   step=dest;list=false;render();
+   step=dest;if(dest===riskSection)item=k.slice(1,3);list=false;render();
    const row=$('[data-field="'+k+'"]');
    if(!row)return;
    row.tabIndex=-1;
-   (row.querySelector('textarea,select')||row).focus({preventScroll:true});
+   (row.querySelector('textarea,select,input')||row).focus({preventScroll:true});
    row.scrollIntoView({block:'center'});
  }
  function menuBlock(ns,secs,mobile){
@@ -3014,7 +3348,13 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    const d={};
    for(const [k,v] of Object.entries(input)){
      const f=fields.get(k);
-     if(f&&(f[3]?(Number.isInteger(v)&&v>=0&&v<f[3].length):textOnly(v)||(Array.isArray(v)&&v.length===2&&v.every(textOnly))))d[k]=v;
+     if(multi.has(k)){
+       if(Array.isArray(v)&&new Set(v).size===v.length&&v.every(i=>Number.isInteger(i)&&!!multi.get(k)[i]))d[k]=v;
+       else if(strict)throw Error('selection');
+     }else if(k==='vChanges'){
+       if(validLog(v))d[k]=v;
+       else if(strict)throw Error('changes');
+     }else if(f&&(f[3]?(Number.isInteger(v)&&v>=0&&v<f[3].length):textOnly(v)||(Array.isArray(v)&&v.length===2&&v.every(textOnly))))d[k]=v;
      else if(strict)throw Error('field');
    }
    return d;
@@ -3053,7 +3393,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
  for(const [id,entry] of Object.entries(workedCases)){
    const versions=[];
    if(id===exampleId)versions.push({revision:1,at:'2026-12-22T08:00:00.000Z',data:clean(scribeExample)});
-   versions.push({revision:versions.length+1,at:'2026-12-23T00:00:00.000Z',data:clean(entry.data,true)});
+   versions.push({revision:versions.length+1,at:'2026-12-23T00:00:00.000Z',data:clean(workModel(id,entry.data),true)});
    records.set(id,newEntry(id,{builtIn:true,sample:true,versions}));
  }
  function exampleMark(id){
@@ -3099,12 +3439,13 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    const get=k=>d[riskKey(r,k)],has=k=>!!tx(read(d,riskKey(r,k)));
    const a=get('Applies'),e=get('Evidence'),inScope=a===1||a===2;
    const described=!!a&&has('Why')&&(a===3||has('Control'));
-   const cited=inScope&&(e===1||e===2)&&['Method','Result','Ref'].every(has);
+   const cited=inScope&&get('Outcome')!==4&&(e===1||e===2)&&['Method','Result','Ref'].every(has);
    const gaps=[];
    if(!a)gaps.push(tr('Choose applicability','請選擇適用性'));
    else{
      if(!has('Why'))gaps.push(a===3?tr('Explain exclusion','說明排除理由'):tr('Describe the product hazard','說明本產品的危害'));
      if(inScope){
+       if([2,3,4].includes(get('Outcome')))gaps.push(read(d,riskKey(r,'Outcome')));
        if(!has('Control'))gaps.push(tr('Describe current safeguards','填寫已實施的防護措施'));
        if(e===1||e===2){
          for(const k of ['Method','Result','Ref'])if(!has(k))gaps.push(t(labels[k]));
@@ -3390,6 +3731,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    <p class="watch-fail" hidden role="alert">${tr('Playback unavailable.','無法播放。')} <a href="${src}" target="_blank" rel="noopener">${tr('Open video in a new tab','在新分頁開啟影片')}</a></p>
    <div class="watch-info"><div class="watch-row">${options}${captions}<p id="watch-language">${info} · ${tr('Fictional data','虛構資料')} · <a class="watch-studies" href="#forms/${locale}/vendor/6/04/product/${demoProductId}/1" target="_blank" rel="noopener">${tr('Risk 04 studies','第 04 項研究實例')} ↗</a></p></div>
    <div class="watch-steps" role="group" aria-label="${tr('Video chapters','影片章節')}">${chaptersHTML}</div></div>`,'','walkthrough');
+   modal.querySelector('.modalHead .iconbtn').insertAdjacentHTML('beforebegin',qrButton(locale,true));
    const v=modal.querySelector('video'),steps=[...modal.querySelectorAll('[data-seek]')];
    function mark(){
       let current=0;
@@ -3431,7 +3773,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
     <section class="hero">${artwork()}<div class="heroContent">
       <h1>${tr('GenAI registry','生成式 AI 登錄平台')}</h1>
       <p>${localMsg()}</p>
-      <div class="nr-open">${cmd('new',tr('New product','新增產品'),'btn primary','Plus')}${cmd('proposal',tr('AI autofill · Proposed','AI 自動填寫 · 構想'),'btn','ScanText')}${cmd('import',tr('Import disclosure','匯入揭露資料'),'btn','FileUp')}${demoButton()}</div>
+      <div class="nr-open">${cmd('new',tr('New product','新增產品'),'btn primary','Plus')}${cmd('proposal',tr('AI autofill · Proposed','AI 自動填寫 · 構想'),'btn','ScanText')}${cmd('import',tr('Import disclosure','匯入揭露資料'),'btn','FileUp')}<span class="sc-launch">${demoButton()}${qrButton(tr('en','zh'))}</span></div>
     </div></section>
     <div class="card nr-list"><div class="df-line"><h2>${tr('Product directory','產品清單')}</h2><div class="nr-filters">${cmd('examples',hideSamples?tr('Show examples','顯示範例'):tr('Hide examples','隱藏範例'),'plain')}<label class="nr-search">${icon('Search',18)}<input type="search" value="${esc(keyword)}" id="nf-search" placeholder="${tr('Product, supplier or version','搜尋產品、供應商或版本')}" aria-label="${tr('Search products','搜尋產品')}"></label></div></div>
 
@@ -3439,19 +3781,20 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
       <div class="nr-hospital"><a href="hospital/${tr('#en','#zh')}">${icon('Building2',18)} ${tr('Hospital review and authorization preview','院方審查與授權預覽')} ${icon('ArrowUpRight',15)}</a><span>${tr('Explore a separate fictional EchoNote case.','使用獨立的聽記模擬案例。')}</span></div></div><div class="nr-footnote">${icon('CircleHelp',16)}<p>${countNote()}</p></div></div>`;
  }
  function field(f,d,edit=false){
-   const [k,l,,opts]=f,x=read(d,k);
-   const ctrl=edit&&isDraft();
-   let html=txt(x);
+   const [k,l,,opts]=f,x=k==='vLimitsNote'?t(d.vLimits):k==='vLimits'&&edit&&isDraft()?limitations({...d,vLimits:''}):read(d,k);
+   if(k==='vChanges')return changeTable(d,edit&&isDraft());
+   const ctrl=edit&&isDraft()&&k!=='vLimits';
+   let html=typed.has(k)?dataCell(x):txt(x);
    if(ctrl){
-     const attrs=`data-nf="${k}" id="nf-${k}"`;
-     html=opts?`<select ${attrs}>${(k.endsWith('Evidence')?opts.slice(0,3):opts).map((a,i)=>option(i,t(a),d[k]||0)).join('')}</select>`:
+     const attrs=`data-nf="${k==='vLimitsNote'?'vLimits':k}" id="nf-${k}"`;
+     html=multi.has(k)||typed.has(k)?structuredField(k,d,x,ctrl,attrs):opts?`<select ${attrs}>${(k.endsWith('Evidence')?opts.slice(0,3):opts).map((a,i)=>option(i,t(a),d[k]||0)).join('')}</select>`:
       `<textarea ${attrs} rows="1" maxlength="8000" placeholder="${tr('Not entered','尚未填寫')}">${esc(x)}</textarea>`;
    }
    const help=cardHelp[k]||(k.endsWith('Proposed')?['Describe the next change and how you plan to test it. Planned work does not count as an implemented safeguard.','請列出下一步改善措施與驗證計畫。規劃中的措施不計入已實施的防護。']:null);
    if(ctrl&&help)html=html.replace('data-nf=',`aria-describedby="hint-${k}" data-nf=`)+`<small class="mc-tip" id="hint-${k}">${esc(t(help))}</small>`;
    return `<div class="df-row" data-field="${k}"><div>${ctrl?`<label for="nf-${k}">${esc(t(l))}</label>`:esc(t(l))}</div><div>${html}</div></div>`;
  }
- const block=(g,d)=>`<div class="df-group"><h3>${esc(t(g.name))}</h3>${g.rows.map(f=>field(f,d,true)).join('')}</div>`;
+ const block=renderBlock;
  function prompt(r,d){
    const a=d[riskKey(r,'Applies')];
    const advice=a===3?tr('Explain which product limits rule out this risk. You can include supporting references below.','請說明哪些功能或使用限制排除此風險，並可在下方列出佐證。'):t(registryQuestions[r.id]);
@@ -3469,7 +3812,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    const badge=k=>pill(esc(k==='Evidence'?evidenceLabel(d,r):read(d,riskKey(r,k))),k==='Evidence'&&!riskState(d,r).cited?'neutral':'mint');
    return `<section class="nr-supplier" data-supplier="${item}"><div class="df-line"><h3>${icon('Box',18)}${tag()}${worked?' · '+item+' '+esc(t(r.name)):''}</h3><div class="nr-status">${badge('Applies')}${badge('Evidence')}</div></div>
      <p class="nr-id">${esc(supplier(d))} · ${esc(version(d))} · ${esc(stamp(rec(),release(rec())))}</p>
-     <div class="df-group">${rowKeys.map(vf).join('')}</div>
+     <div class="df-group">${rowKeys.map(vf).join('')}${metricFields(r,d,false)}</div>
      ${worked&&rest.length===1?rest.map(vf).join(''):openBox(tr('Test method, limitations and responsible team','測試方法、限制與負責單位'),rest.map(vf).join(''),'nr-more')}</section>`;
  }
 
@@ -3478,7 +3821,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    if(!a)return tr('Scope pending','待確認範圍');
    const status=[read(d,riskKey(r,'Applies'))];
    if(a!==3&&!tx(read(d,riskKey(r,'Control'))))status.push(tr('Current safeguard missing','未列已實施的防護措施'));
-   status.push(evidenceLabel(d,r));
+   status.push(evidenceLabel(d,r));if(a!==3&&d[riskKey(r,'Outcome')])status.push(read(d,riskKey(r,'Outcome')));
    return status.join(' · ');
  }
  function riskIndex(){
@@ -3491,11 +3834,11 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
 
  function riskEditor(r,d){
    const excluded=d[riskKey(r,'Applies')]===3;
-   const before=excluded?['Applies','Why']:['Applies','Why','Control','Proposed','Evidence'];
+   const before=excluded?['Applies','Why']:['Applies','Why','GuardType','Control','Proposed','Evidence'];
    const tests=excluded?['Ref','Owner','Control','Proposed','Method','Result','Residual']:['Method','Result','Ref','Residual','Owner'];
    const guidance=excluded?tr('Optional supporting information','補充資料（選填）'):tr('Test evidence and limitations','測試佐證與限制');
    return `<div class="nr-entry"><h3>${icon('Box',18)}${tag()}</h3>${before.map(k=>field(R(r,k),d,true)).join('')}</div>`+
-    openBox(guidance,(excluded?'':`<p class="nr-advice">${tr('Cite the report for this version. If evidence is missing or partial, explain what remains untested under limitations.','請列出此版本的測試報告。若未提供佐證或佐證不全，請在限制欄說明尚未測試的項目。')}</p>`)+tests.map(k=>field(R(r,k),d,true)).join(''),'nr-test',!excluded);
+    openBox(guidance,(excluded?'':`<p class="nr-advice">${tr('Give the target and counts for one test of this version. Cite the report or page. Explain gaps under limitations. Use public links only, without patient data or access tokens.','請填一項此版本測試的標準、次數及報告出處，並在限制欄說明缺漏。只使用公開連結，請勿附病人資料或存取權杖。')}</p>`)+metricFields(r,d,true)+tests.map(k=>field(R(r,k),d,true)).join(''),'nr-test',!excluded);
  }
  function riskView(){
    if(list)return riskIndex();
@@ -3535,7 +3878,7 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
      p.builtIn||p.imported?cmd('edit',tr('Edit a copy','編輯副本'),'btn primary','SquarePen'):
      release(p)===published(p)?cmd('edit',tr('Edit disclosure','編輯揭露資料'),'btn primary','SquarePen'):cmd('latest',tr('Latest revision','最新版本'),'btn primary','ArrowRight');
    const note=p.sample?demoMsg(p):p.imported?tr('Imported supplier disclosure. The source and claims have not been independently verified.','匯入的供應商揭露，來源和內容尚未經獨立查證。'):tr('Supplier statements for this product version.','供應商針對此產品版本填報的資料。');
-   return `<div class="df nr-forms"><div class="df-top"><div><div class="df-heading"><h1 id="nf-title"${p.builtIn?' class="echo-name"':''}>${p.builtIn?exampleMark(p.id):''}${esc(product(d))}</h1>${statusBadge(p,draft)}</div><p>${note}</p>${p.builtIn&&p.id===demoProductId&&release(p).revision===1?demoButton():''}</div>
+   return `<div class="df nr-forms"><div class="df-top"><div><div class="df-heading"><h1 id="nf-title"${p.builtIn?' class="echo-name"':''}>${p.builtIn?exampleMark(p.id):''}${esc(product(d))}</h1>${statusBadge(p,draft)}</div><p>${note}</p>${p.builtIn&&p.id===demoProductId&&release(p).revision===1?'<span class="sc-launch">'+demoButton()+qrButton(tr('en','zh'))+'</span>':''}</div>
      <div class="df-actions">${exportBtn()+action}</div></div>${pickProduct()}
      ${draft||!localOK?`<div class="df-local">${icon('LockKeyhole',16)}<span id="nf-store">${status()}</span>${tr('Keep patient data and confidential information out of this record.','請勿填寫病人資料或機密內容。')}</div>`:''}
      <div class="df-body">${rail(V)}<article class="card df-panel" tabindex="-1" aria-label="${t(V[step-1].title)}">${step===riskSection?riskView():sectionView(V[step-1],V)}</article></div></div>`;
@@ -3550,6 +3893,8 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
        toast(tr('Enter product, supplier and product version.','請填寫產品名稱、供應商及產品版本。'));return;
      }
    }
+   const issue=checkData(d)[0];
+   if(issue){goField(issue.k);toast(issue.msg);return}
    const revision=(published(p)?.revision||0)+1;
 
    const {states}=totals(d);
@@ -3561,13 +3906,13 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    show(tr('Register this disclosure locally?','在本機登錄這份揭露？'),
      `<div class="nr-dialog"><h3>${esc(product(d))}</h3><p>${esc(supplier(d))} · ${esc(version(d))} · R${revision}</p>
        <div class="nr-meters">${meters(d,true)}</div>
-       ${missing?`<p class="nr-caution">${tr('Some disclosures or tests are missing. Select a row to update it, or register with the gaps visible.','部分揭露或測試佐證仍有缺漏。點選下列項目可補填，也可保留缺漏並登錄。')}</p><div class="nr-gaps">${concerns}</div>`:''}
+       ${missing?`<p class="nr-caution">${tr('Review the missing information and flagged results. Select a row to update it, or register with the gaps visible.','請檢視資料缺漏及標記的測試結果。點選下列項目可補填，也可保留缺漏並登錄。')}</p><div class="nr-gaps">${concerns}</div>`:''}
        ${notice(tr('Saved only in this browser. Registration records supplier statements and does not certify safety. Remove confidential data before sharing.','資料僅存於此瀏覽器。登錄只記錄供應商聲明，不代表安全認證。分享前請移除機密資料。'))}</div>`,
        cmd('cancel',tr('Cancel','取消'),'btn')+cmd('confirm',missing?tr('Register with gaps','保留缺漏並登錄'):tr('Register locally','在本機登錄'),'btn primary','FileCheck2'));
  }
  function commit(){
    const p=rec();if(!isDraft()||!p.draft||!modal.open)return;
-   const v=snapshot({revision:(published(p)?.revision||0)+1,data:p.draft,at:new Date().toISOString()});
+   const v=snapshot({revision:(published(p)?.revision||0)+1,data:activeData(p.draft),at:new Date().toISOString()});
    p.versions.push(v);delete p.draft;storeRecord(p);closeModal();
 
    choose(p.id,v.revision);step=riskSection;list=true;change('forms');
@@ -3597,6 +3942,8 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
      if(Object.keys(details).some(k=>!supplierDetails.has(k)||Object.hasOwn(v.data,k)))throw Error('supplierDetails');
      Object.assign(v.data,details);
    }
+   if(checkData(v.data).length)throw Error('invalid disclosure');
+   v.data=activeData(v.data);
    return v;
  }
 
@@ -3611,9 +3958,10 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
      V.forEach((sec,i)=>{
        if(i===0||i+1===riskSection)lines.push('## '+part(i+1),'');
        lines.push('### '+pad(i+1)+' '+t(sec.title),'');
-       for(const g of sec.groups){lines.push('#### '+t(g.name),'');g.rows.forEach(f=>output(f));lines.push('')}
+       for(const g of sec.groups){lines.push('#### '+t(g.name),'');g.rows.filter(([k])=>visible(d,k)).forEach(f=>output(f));lines.push('')}
        if(i+1===riskSection)for(const r of risks){
         lines.push('#### '+r.id+' '+t(r.name),'',t(familyNames[r.family])+' · '+r.codes.map(k=>'H.'+k).join(', '),'','**'+tag()+'**','');
+        if(d[riskKey(r,'Applies')]!==3)extraRisk(r,d).forEach(k=>output(R(r,k)));
         keys.forEach(k=>{
            output(R(r,k),k==='Evidence'?evidenceLabel(d,r):'');
            if(k==='Control'&&tx(read(d,riskKey(r,'Proposed'))))output(R(r,'Proposed'));
@@ -3662,9 +4010,11 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
  function guideContent(){
    const p=rec(),v=release(p),d=v.data;
    const ids=aud?['vModel','vModelVersion','vPurpose','vUsers','vSetting','vFunctions','vExcluded','vProhibit','vHuman','vTools','vActions','vLimits','vData','vRetention','vTraining','vIncident','vContact']:['vPurpose','vUsers','vProhibit','vHuman','vLimits','vData','vRetention','vTraining','vDeletion','vContact'];
+   if(aud&&d.vSafetyContact)ids.splice(ids.indexOf('vIncident'),1,'vSafetyContact','vHours');
+   for(const k of (aud?['vConsent','vProcess','vStore','vStage','vIndependent']:['vConsent']))if(d[k])ids.push(k);
    const sections=risks.map(r=>{
      const a=d[riskKey(r,'Applies')],k=aud?(a===3&&!d[riskKey(r,'Method')]?['Why','Ref']:['Why','Control','Method','Result','Ref','Residual']):a===3?['Why']:a===2?['Why','Control','Residual']:['Control','Residual'];
-     return `<section class="guideblock"><h3>${r.id}　${t(r.name)}</h3><p>${esc(read(d,riskKey(r,'Applies')))} · ${esc(evidenceLabel(d,r))}</p>${k.map(n=>field(R(r,n),d)).join('')}</section>`;
+     return `<section class="guideblock"><h3>${r.id}　${t(r.name)}</h3><p>${esc(read(d,riskKey(r,'Applies')))} · ${esc(evidenceLabel(d,r))}</p>${k.map(n=>field(R(r,n),d)).join('')}${aud?metricFields(r,d,false):''}</section>`;
    });
    return `<article class="sheetbody df nr-guide"><div class="smalltitle">${icon(aud?'Stethoscope':'UserRound')}${aud?tr('Clinician information','醫療人員說明'):tr('Patient information','病人說明')}</div>
      <h2${p.builtIn?' class="echo-name"':''}>${p.builtIn?exampleMark(p.id):''}${esc(product(d))}</h2><p>${esc(supplier(d))} · ${esc(version(d))} · ${esc(stamp(p,v))}</p>
@@ -3694,6 +4044,8 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
  }
 
  function parse(){
+   const home=location.hash.match(/^#registry\/(zh|en)$/);
+   if(home){lang=home[1]==='zh'?1:0;page='registry';history.replaceState(null,'',location.href.split('#')[0]);return true}
    const demo=demoRoute();
    if(demo){if(demo[1])lang=demo[1]==='zh'?1:0;page='registry';return true}
    const parts=location.hash.match(/^#forms(?:\/(zh|en))?(?:\/vendor(?:\/([1-7])(?:\/(0[1-9]|1[0-4]|all))?)?)?(?:\/product\/([A-Z0-9-]+)(?:\/(\d+))?)?$/);
@@ -3733,6 +4085,9 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
  function handle(action){
    const [op,param]=action.split(':');
    switch(op){
+    case 'qr':shareCode(param);return;
+    case 'add-change':editLog();return;
+    case 'remove-change':editLog(param);return;
     case 'study':switchStudy(param);return;
     case 'where':goField(param);return;
     case 'to-supplier':jumpSupplier();return;
@@ -3787,10 +4142,23 @@ const scribeExample={"vProduct":["EchoNote Ambient Scribe","聽記 Ambient Scrib
    const el=e.target,k=el.dataset.nf;
    if(el.id==='nf-search'){keyword=el.value;$('#nf-rows').innerHTML=catalogRows();return}
    if(page!=='forms')return;
-   if(!isDraft()||!fields.has(k))return;
+   if(!isDraft())return;
+   const {multi:key,change,col}=el.dataset;
+   if(multi.has(key)){
+      rec().draft[key]=[...document.querySelectorAll('[data-multi="'+key+'"]:checked')].map(b=>+b.value);
+      storeRecord(rec());return
+   }
+   if(change!=null&&logColumns.some(([id])=>id===col)){
+      rec().draft.vChanges[+change][col]=col==='type'?+el.value:el.value;
+      storeRecord(rec());return
+   }
+   if(!fields.has(k))return;
    const d=rec().draft,f=fields.get(k);
    d[k]=f[3]?Number(el.value):el.value;
 
+   if(triggers.has(k)){
+     storeRecord(rec());render();$('#nf-'+k)?.focus({preventScroll:true});return;
+   }
    if(k.endsWith('Applies')){
      const ek=riskKey(risks[+item-1],'Evidence');
      if(d[k]===3)d[ek]=3;
